@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Smart Refrigeration – 3D Digital Twin</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--tx:#0f2233;--mu:#58697a;--ac:#0b7fb8;--ok:#16905a;--wa:#b87400;--er:#d12f3f;--bd:#d3dde7;--st:#dfeaf3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a141d;--card:#122130;--tx:#e6f0f7;--mu:#8da3b5;--ac:#4cc3f5;--ok:#3ccf8a;--wa:#f0b13a;--er:#ff6b78;--bd:#23394d;--st:#0c1a26;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a141d;--card:#122130;--tx:#e6f0f7;--mu:#8da3b5;--ac:#4cc3f5;--ok:#3ccf8a;--wa:#f0b13a;--er:#ff6b78;--bd:#23394d;--st:#0c1a26;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+header{padding:14px 16px 6px}h1{margin:0;font-size:20px;font-weight:600}header p{margin:2px 0 0;color:var(--mu);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:12px;padding:10px 16px 18px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.stage{position:relative;background:var(--st);border:1px solid var(--bd);border-radius:10px;overflow:hidden;min-height:660px}
+#cv{width:100%;height:660px;touch-action:none;cursor:grab}
+#st{position:absolute;left:10px;top:34px;max-width:58%;background:rgba(8,24,38,.82);color:#fff;padding:8px 12px;border-radius:6px;font-size:13px;line-height:1.4}
+#cap{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(8,24,38,.86);color:#fff;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.hint{position:absolute;top:8px;left:10px;font-size:12px;color:var(--mu)}
+.legend{position:absolute;top:8px;right:10px;font-size:12px;color:var(--mu);text-align:right}
+aside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--ac)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}button.fault{border-color:var(--er);color:var(--er)}button.fault.on{background:var(--er);color:#fff}
+button.go{background:var(--tx);color:var(--card);border-color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.m{background:var(--st);border-radius:6px;padding:5px 8px}.m span{display:block;color:var(--mu);font-size:11.5px}.m b{font-size:16px;font-weight:600}.m i{font-style:normal;color:var(--mu);font-size:11.5px;margin-left:2px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:12.5px;color:#fff}
+.NORMAL{background:var(--ok)}.CAUTIOUS{background:var(--wa)}.SAFE{background:var(--er)}.CONVENTIONAL{background:var(--mu)}
+#alarm{display:none;background:var(--er);color:#fff;border-radius:8px;padding:8px 12px;font-weight:600}
+.ai p{margin:3px 0;font-size:13px}.ai b{color:var(--ac)}
+#log{font-size:12.5px;max-height:120px;overflow:auto}#log div{padding:2px 0;border-bottom:1px solid var(--bd)}#log .er{color:var(--er)}#log .ok{color:var(--ok)}#log .wa{color:var(--wa)}
+label{font-size:12.5px;color:var(--mu)}input[type=range]{width:130px;vertical-align:middle}
+pre{margin:0;font-size:11.5px;max-height:170px;overflow:auto;color:var(--mu)}
+canvas#ch{width:100%;height:130px;display:block}
+.how{padding:0 16px 8px;display:grid;gap:12px}.steps{display:flex;flex-wrap:wrap;gap:6px}.stp{padding:6px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--mu);font-size:12.5px}.stp.done{color:var(--ok);border-color:var(--ok)}.stp.cur{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:900px){.cards{grid-template-columns:1fr}}.cd h3{margin:0 0 4px;font-size:15px}.cd .k{color:var(--mu);font-size:12px;margin-top:8px}.cd .v{font-size:13px}
+.bar{position:relative;height:14px;background:var(--st);border-radius:7px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--ac)}.bar u{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--er)}.yes{color:var(--ok);font-weight:600}.no{color:var(--er);font-weight:600}
+.note{font-size:12px;color:var(--mu);padding:0 16px 16px}
+</style></head><body>
+<header><h1>AI-Based Smart Refrigeration: 3D Digital Twin</h1>
+<p>A simulated commercial upright freezer (350 L) with 9 sensors, an ESP32, a Raspberry Pi and three AI models. Everything moves from the live simulation state.</p></header>
+<main>
+<section class="stage"><div id="cv"></div><div class="hint">Drag to rotate</div>
+<div class="legend">S1 air, S2 product, S3 coil, S4 ΔP<br>S5 door, S6 ambient, S7 power, S8 vibration<br>Orange: warm air, blue: cold air<br>White dots: moisture, drops: melt water</div><div id="st"></div><div id="cap"></div></section>
+<aside>
+<div id="alarm"></div>
+<div class="box"><div class="row"><button id="bAI" class="on">AI mode</button><button id="bCV">Conventional</button><span id="gate" class="badge"></span><button class="go" id="bDemo">Play demo story</button><button id="bReset">Reset</button></div></div>
+<div class="box"><div id="mt" class="grid"></div></div>
+<div class="box ai"><p><b>AI-1 cooling:</b> <span id="a1"></span></p><p><b>AI-2 defrost:</b> <span id="a2"></span></p><p><b>AI-3 health:</b> <span id="a3"></span></p></div>
+<div class="box"><div class="row"><button id="bDoor">Open door</button><button id="bLoad">Load warm stock</button><button class="fault" id="bFan">Fan failure</button><button class="fault" id="bWear">Compressor wear</button><button class="fault" id="bSens">Sensor fault</button></div>
+<div class="row" style="margin-top:8px"><label>Ambient <input type="range" id="amb" min="25" max="40" value="32"> <span id="ambv">32</span> °C</label>
+<label>Speed <select id="spd"><option value="2">2 min/s</option><option value="10" selected>10 min/s</option><option value="30">30 min/s</option><option value="120">120 min/s</option></select></label></div></div>
+<div class="box"><canvas id="ch"></canvas><div class="note" style="padding:4px 0 0">Blue is cabinet air, green is product, red dashed is the −18 °C limit. Last 6 simulated hours.</div></div>
+<div class="box"><div id="log"></div></div>
+<div class="box"><pre id="js"></pre></div>
+</aside></main>
+<section class="how"><div class="box"><div class="row"><b>How the frost cycle and the AI decisions work</b><button class="go" id="bFrost">Quick frost cycle</button></div><p style="margin:6px 0;color:var(--mu);font-size:13px">9 sensors → ESP32 → Raspberry Pi (clean data, build features, confidence score) → AI-1, AI-2, AI-3 → arbiter and confidence gate → relays. Priority: fault (AI-3), then defrost (AI-2), then cooling (AI-1).</p><div class="steps" id="steps"></div><div id="seq" style="margin-top:10px"></div></div><div class="cards"><div class="box cd" id="c1"></div><div class="box cd" id="c2"></div><div class="box cd" id="c3"></div></div></section>
+<p class="note">Digital-twin demo with assumed parameters. Numbers are simulated, not measured, and are replaced by real data in the live trial.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const init=()=>({t:0,Tair:-20,Tprod:-19.8,Tcoil:-26,frost:.1,fi:.1,comp:0,heat:0,fan:1,door:0,amb:+$('amb').value,rh:78,kwh:0,defr:0,defMin:0,sinceDef:60,defCount:0,wear:0,wearOn:0,fanFail:0,ffT:0,sensFail:0,stuck:-20,flat:0,conf:.91,lastOff:-9,doorsH:[],hist:[],vib:.2,health:98,hot:0,P:0,dT:0,dP:10,airR:-20,mode:'AI',gate:'NORMAL',ai1:'',ai2:'',ai3:'',dec:'COOLING_OFF'});
+let S=init(),A={},LG=[];
+const clock=()=>{const m=S.t%1440;return 'Day '+(Math.floor(S.t/1440)+1)+' '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function log(m,c=''){LG.unshift('<div class="'+c+'">'+clock()+'  '+m+'</div>');LG=LG.slice(0,30);$('log').innerHTML=LG.join('')}
+function alarm(k,m,c='er'){if(!A[k]){A[k]=m;log(m,c)}}
+function step(){const s=S;s.t++;const open=s.door>0;if(open)s.door--;
+ s.doorsH=s.doorsH.filter(x=>s.t-x<60);if(s.wearOn)s.wear=Math.min(1,s.wear+.0008);
+ if(!s.sensFail)s.stuck=s.Tair;const air=s.sensFail?s.stuck:s.Tair;s.airR=air;
+ s.flat=s.sensFail?s.flat+1:0;s.conf=s.flat>=3?.35:s.flat>0?.7:.91;
+ const gate=s.mode==='AI'?(s.conf>=.8?'NORMAL':s.conf>=.5?'CAUTIOUS':'SAFE'):'CONVENTIONAL';s.gate=gate;const ai=gate==='NORMAL';
+ if(s.mode==='AI'&&s.flat===3)alarm('sens','AI-3: air sensor flatline, cross-check fails. Confidence 0.35, SAFE mode, thermostat and timer take over.');
+ if(s.flat===0)delete A.sens;
+ s.sinceDef++;
+ if(s.defr){s.defMin++;s.comp=0;s.fan=0;s.Tair+=.08;
+  if(!s.melted){s.heat=1;s.Tcoil+=4;s.frost=Math.max(0,s.frost-.06);if(s.Tcoil>=8||s.defMin>=25){s.melted=1;s.heat=0;s.drain=3;log('Heater OFF at coil +8 °C. Waiting 3 min for the water to drain.','ok')}}
+  else{s.heat=0;s.Tcoil+=(0-s.Tcoil)*.05;if(--s.drain<=0){s.defr=0;s.melted=0;s.sinceDef=0;s.defCount++;s.fi=0;s.ver=1;log('Drain done. Compressor restarts. Fan waits until the coil is below −10 °C.','ok')}}
+  s.dec='DEFROST_RUNNING'}
+ else{s.heat=0;let go=0;
+  if(ai){const quiet=!open&&!s.doorsH.some(x=>s.t-x<5);
+   if(s.fi>=.5&&s.sinceDef>=240&&!s.fanFail){if(s.Tprod<=-19&&quiet){go=1;log('AI-2: Frost Index '+Math.round(s.fi*100)+'% and safe window. Demand defrost starts.','ok')}else s.ai2='Frost Index '+Math.round(s.fi*100)+'%. Defrost delayed: not a safe window.'}
+   else if(s.sinceDef>=1440)go=1}
+  else if(s.sinceDef>=360){go=1;log('Timer defrost (every 6 h), frost or not.','wa')}
+  if(go){s.defr=1;s.defMin=0}
+  let on=-19,off=-23;
+  if(ai){const hot=s.doorsH.length>=3||s.amb>35||s.Tprod>-19.3;on=hot?-19.5:-18.8;off=hot?-23.5:-22;s.ai1=hot?'Pre-cool band '+off+' to '+on+' °C (heavy door use or heat)':'Relaxed band '+off+' to '+on+' °C (quiet, saves energy)'}
+  else s.ai1=s.mode==='AI'?'Paused, thermostat band −23 to −19 °C':'Off. Thermostat band −23 to −19 °C';
+  if(s.comp&&air<=off){s.comp=0;s.lastOff=s.t}else if(!s.comp&&air>=on&&s.t-s.lastOff>=3)s.comp=1;
+  s.fan=(s.fanFail||s.Tcoil>-10)?0:1;s.dec=s.comp?'COOLING_ON':'COOLING_OFF'}
+ const eff=(s.comp&&s.fan&&!s.defr)?.3*(1-.6*s.frost)*(1-.5*s.wear):(s.comp&&!s.defr?.05:0);
+ s.Tair+=(s.amb-s.Tair)*(open?.06:.003)-eff;
+ s.frost=clamp(s.frost+(open?.003*s.rh/80:0)+(s.fan&&!s.defr?.0006*s.rh/80:0),0,1);
+ s.Tprod+=(s.Tair-s.Tprod)*.012;
+ if(!s.defr){const tg=s.comp?Math.min(s.Tair-7-8*s.frost,-22-8*s.frost):s.Tair-1;s.Tcoil+=(tg-s.Tcoil)*.25}
+ s.dT=air-s.Tcoil;s.dP=s.fan?10+15*s.frost:0;
+ if(s.ver>0){s.ver++;if(s.comp&&s.fan&&s.dT<10&&s.dP<14&&s.Tprod<=-18){s.ver=0;s.recT=s.t;log('Recovery verified: ΔT '+s.dT.toFixed(1)+' °C, ΔP '+s.dP.toFixed(0)+' Pa, product OK. Normal AI cooling resumes.','ok')}else if(s.ver>60){s.ver=0;alarm('defx','AI-2: defrost did not restore airflow. Check heater or drain.')}}
+ if(s.comp&&s.fan&&!s.defr&&air<-17)s.fi=clamp(((s.dP-10)/15+(s.dT-7)/8)/2,0,1);
+ if(ai&&!s.defr&&s.fi<.5)s.ai2='Frost Index '+Math.round(s.fi*100)+'%. No defrost needed.';
+ if(!ai)s.ai2=s.mode==='AI'?'Paused (low confidence)':'Off. Fixed timer every 6 h';
+ s.P=(s.comp?350*(1+.25*s.wear):0)+(s.fan?30:0)+(s.heat?300:0)+8;s.kwh+=s.P/60000;
+ s.vib=.2+.2*s.wear+(Math.random()-.5)*.01;s.health=Math.round(clamp(98-45*s.wear-(s.fanFail?30:0),0,100));
+ s.duty=(s.duty||.5)*.99+.01*s.comp;s.ffT=s.fanFail?s.ffT+1:0;
+ if(s.mode==='AI'){if(s.fanFail&&s.ffT>=1)alarm('fan','AI-3: fan failure. Pressure difference is 0 Pa. Alert sent after 1 min.');
+  if(s.wear>.25)alarm('wear','AI-3: compressor wear. Vibration '+s.vib.toFixed(2)+' g and duty cycle drifting. Inspect soon.','wa')}
+ s.ai3='Health '+s.health+'/100, fault: '+(s.fanFail?'fan failure':s.wear>.25?'compressor wear':s.sensFail?'sensor flatline':'none');
+ if(s.mode!=='AI')s.ai3='Off. Alarm only after temperature is already high';
+ s.hot=s.Tprod>-15?s.hot+1:0;if(s.hot>=10)alarm('hard','Hard alarm: product above −15 °C for 10 min (independent of AI).');if(s.Tprod<-17)delete A.hard;
+ s.hist.push([s.Tair,s.Tprod]);if(s.hist.length>360)s.hist.shift()}
+// 3D scene
+const cv=$('cv'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));cv.appendChild(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50),G=new THREE.Group();sc.add(G);
+sc.add(new THREE.AmbientLight(0xffffff,.85));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,5,4);sc.add(dl);
+G.scale.setScalar(1.3);cam.position.set(2.2,3.2,8.4);cam.lookAt(.3,1.8,0);G.rotation.y=-.45;
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c},o)),B=(w,h,d,m,x,y,z,p=G)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+const shell=M(0xd5dde4,{metalness:.3,roughness:.4}),glass=M(0x7ec4ee,{transparent:true,opacity:.16});
+B(1.6,2.1,.06,shell,0,1.45,-.65);B(.06,2.1,1.3,glass,-.8,1.45,0);B(.06,2.1,1.3,glass,.8,1.45,0);B(1.66,.06,1.36,shell,0,2.5,0);B(1.66,.06,1.36,shell,0,.4,0);
+const hinge=new THREE.Group();hinge.position.set(-.8,1.45,.66);G.add(hinge);B(1.6,2.1,.05,M(0x9fd3f2,{transparent:true,opacity:.12}),.8,0,0,hinge);B(.05,.7,.08,M(0x44525e),1.5,0,.05,hinge);
+for(let i=0;i<4;i++)B(1.64,.03,1.34,shell,0,.4+.5*(i+1)-.1,0).material=M(0xb9c8d4,{transparent:true,opacity:.5});
+const steel=M(0xaab6c0,{metalness:.5,roughness:.35});
+B(1.64,.08,.09,steel,.8,1.02,0,hinge);B(1.64,.08,.09,steel,.8,-1.02,0,hinge);B(.08,2.1,.09,steel,.02,0,0,hinge);B(.08,2.1,.09,steel,1.58,0,0,hinge);B(.05,1.2,.09,steel,1.5,0,.08,hinge);
+B(1.7,.26,1.4,steel,0,2.65,0);B(.55,.14,.03,M(0x04140c,{emissive:0x00ff99,emissiveIntensity:.5}),.55,2.65,.71);
+{const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#10202e';g.fillRect(0,0,512,96);g.fillStyle='#fff';g.font='bold 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('AI-Cool Commercial 350 L',256,50);const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,.17),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));p.position.set(-.4,2.65,.71);G.add(p)}
+B(6,.02,4,M(0xb7c4cf),0,-.01,0);B(1.64,.03,.05,M(0xffffff,{emissive:0xffffff,emissiveIntensity:.9}),0,2.46,.55);B(.75,1.5,.04,M(0xdfe5ea),1.35,1.15,.16);
+for(let i=0;i<9;i++)B(.02,.28,.92,steel,-.02+i*.08,.2,.05);
+const bt=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.22,16),M(0x7fe0ff,{transparent:true,opacity:.7}));bt.position.set(-.45,1.0,.3);G.add(bt);
+const pm=M(0x3d8ff0);for(let r=0;r<3;r++)for(let c=0;c<3;c++)B(.38,.26,.34,pm,-.45+c*.45,.66+r*.5,.1);
+for(const x of [-.7,.7])for(const z of [-.5,.5])B(.08,.4,.08,M(0x55626e),x,.2,z);
+const coil=M(0x7b8794,{emissive:0xff3300,emissiveIntensity:0});for(let i=0;i<7;i++)B(1.3,.04,.3,coil,0,1.85+i*.07,-.46);
+const frostM=M(0xf4fbff,{transparent:true,opacity:.2}),frost=B(1.34,.5,.34,frostM,0,2.05,-.46);
+const fan=new THREE.Group();fan.position.set(0,1.45,-.58);G.add(fan);B(.55,.07,.03,M(0x2d3a46),0,0,0,fan);B(.07,.55,.03,M(0x2d3a46),0,0,0,fan);
+const cmpM=M(0x2b3640,{emissive:0x00aa55,emissiveIntensity:0}),cmp=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.3,24),cmpM);cmp.position.set(-.4,.2,.1);G.add(cmp);
+B(.7,.28,.9,M(0x4a5a68),.3,.2,.05);
+const esp=B(.5,.34,.06,M(0x1d3b2a),1.35,1.5,.2),led=B(.05,.05,.02,M(0x00ff88,{emissive:0x00ff88}),1.55,1.62,.24);
+const pi=B(.55,.36,.06,M(0x0b6b3a),1.35,1.05,.2);B(.14,.1,.03,M(0xaab4bd),1.5,1.0,.24);
+const relay=B(.5,.22,.06,M(0x203a74),1.35,.65,.2);
+const SP=[],lab=(t,x,y,z,c)=>{const cn=document.createElement('canvas');cn.width=256;cn.height=64;const g=cn.getContext('2d');g.fillStyle='rgba(8,24,38,.85)';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='bold 28px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,34);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cn),depthTest:false}));sp.scale.set(.8,.2,1);sp.position.set(x,y+.16,z);G.add(sp);const b=new THREE.Mesh(new THREE.SphereGeometry(.07,12,12),M(c,{emissive:c,emissiveIntensity:.6}));b.position.set(x,y,z);G.add(b);SP.push(b)};
+lab('S1 Air',.5,2.3,-.2,0x38bdf8);lab('S2 Product',-.45,1.18,.1,0x22c55e);lab('S3 Coil',.45,1.8,-.46,0xa78bfa);lab('S4 ΔP',-.55,1.75,-.5,0xf59e0b);lab('S5 Door',-.78,2.6,.68,0xf43f5e);lab('S6 Ambient',1.0,.3,.75,0x14b8a6);lab('S7 Power',.9,.5,.5,0xeab308);lab('S8 Vibration',-.4,.5,.1,0xf97316);
+lab('ESP32',1.35,1.8,.2,0x22c55e);lab('Raspberry Pi',1.35,1.3,.2,0x22c55e);lab('Relays',1.35,.88,.2,0x60a5fa);
+function mkP(n,size){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3).fill(-50),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));const p=new THREE.Points(g,new THREE.PointsMaterial({size,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));p.frustumCulled=false;G.add(p);return p}
+const NA=90,NM=120,ND=24,PA=mkP(NA,.075),PM=mkP(NM,.065),PD=mkP(ND,.07);
+const au=Array.from({length:NA},(_,i)=>i/NA),ax=Array.from({length:NA},()=>Math.random()*1.1-.55),mo=Array.from({length:NM},()=>({on:0,x:0,y:0,z:0,tx:0,ty:0,tz:0})),dp=Array.from({length:ND},()=>({x:Math.random()*1.1-.55,y:.45+Math.random()*1.4,z:-.45+Math.random()*.1}));
+const icM=M(0xeaf8ff,{transparent:true,opacity:.6}),ice=Array.from({length:12},(_,i)=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.035,.15,8),icM);c.rotation.x=Math.PI;c.position.set(-.58+i*.105,1.84,-.4+(i%2)*.1);G.add(c);return c});
+const K=[0,.22,.38,.5,.6,.82,1],YY=[2.38,2.1,2.05,1.6,1.35,.95,.6],ZZ=[.55,-.28,-.5,-.55,-.45,.45,.5];let sp=0;
+function flow(dt){const s=S,f=s.frost,on=s.fan&&!s.defr,a=PA.geometry.attributes,alive=Math.floor(NA*(1-.75*f)),spd=on?.5*(1-.35*f):0,cold=s.comp?[.25,.8,1]:[.75,.85,.9];
+ for(let i=0;i<NA;i++){if(i>=alive){a.position.setXYZ(i,0,-50,0);continue}
+  let u=au[i];u=au[i]=(u+dt*spd*((u>.2&&u<.5)?1-.9*f:1))%1;let k=0;while(u>K[k+1])k++;const q=(u-K[k])/(K[k+1]-K[k]);
+  a.position.setXYZ(i,ax[i],YY[k]+(YY[k+1]-YY[k])*q,ZZ[k]+(ZZ[k+1]-ZZ[k])*q);
+  const t=clamp((u-.38)/.12,0,1),w=f*.8,c1=[cold[0]+(1-cold[0])*w,cold[1]+(.55-cold[1])*w,cold[2]+(.3-cold[2])*w];
+  a.color.setXYZ(i,on?1+(c1[0]-1)*t:.5,on?.55+(c1[1]-.55)*t:.5,on?.3+(c1[2]-.3)*t:.5)}
+ a.position.needsUpdate=a.color.needsUpdate=true;
+ const m=PM.geometry.attributes;if(door>.6)sp+=dt*90;else sp=0;
+ while(sp>=1){sp--;const p=mo.find(o=>!o.on);if(!p)break;p.on=1;p.x=Math.random()*1.1-.55;p.y=.7+Math.random()*1.6;p.z=.75;p.tx=p.x*.5;p.ty=2+Math.random()*.25;p.tz=-.3}
+ mo.forEach((p,i)=>{if(p.on){const dx=p.tx-p.x,dy=p.ty-p.y,dz=p.tz-p.z,d=Math.hypot(dx,dy,dz),st=dt*.9;if(d<st+.05)p.on=0;else{p.x+=dx/d*st;p.y+=dy/d*st;p.z+=dz/d*st}}
+  m.position.setXYZ(i,p.on?p.x:0,p.on?p.y:-50,p.on?p.z:0);m.color.setXYZ(i,.85,.95,1)});m.position.needsUpdate=m.color.needsUpdate=true;
+ const d=PD.geometry.attributes;dp.forEach((p,i)=>{if(s.heat){p.y-=dt*1.3;if(p.y<.45){p.y=1.85;p.x=Math.random()*1.1-.55}}d.position.setXYZ(i,p.x,s.heat?p.y:-50,p.z);d.color.setXYZ(i,.4,.7,1)});d.position.needsUpdate=d.color.needsUpdate=true;icM.opacity=.3+.7*f;ice.forEach((c,i)=>{const h=.1+2.2*f*(.6+.4*Math.sin(i*2.1)**2);c.scale.y=h;c.position.y=1.84-.075*h})}
+let dr=false,px=0;cv.addEventListener('pointerdown',e=>{dr=true;px=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointerup',()=>dr=false);cv.addEventListener('pointermove',e=>{if(dr){G.rotation.y+=(e.clientX-px)*.008;px=e.clientX}});
+function rs(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+let door=0,last=performance.now(),acc=0,ui=0;
+function frame(n){const dt=Math.min(.1,(n-last)/1000);last=n;acc+=dt*(+$('spd').value);let k=0;while(acc>=1&&k++<30){step();acc--}
+ door+=((S.door>0?1.5:0)-door)*Math.min(1,dt*6);hinge.rotation.y=-door;
+ fan.rotation.z+=S.fan?dt*9:0;const t=clamp((S.Tprod+22)/10,0,1);pm.color.setRGB(.2+.8*t,.55-.3*t,1-.8*t);
+ frostM.opacity=.15+.75*S.frost;frost.scale.set(1+.04*S.frost,1+.8*S.frost,1+.9*S.frost);coil.emissiveIntensity=S.heat?.9:0;
+ cmpM.emissiveIntensity=S.comp?.6:0;cmp.position.x=-.4+(S.comp?Math.sin(n*.09)*.004*(1+5*S.wear):0);
+ led.visible=Math.floor(n/300)%2===0;SP.forEach((b,i)=>{const p=1+.25*Math.sin(n*.006+i);b.scale.setScalar(p)});
+ flow(dt);R.render(sc,cam);if(n-ui>150){ui=n;paint()}requestAnimationFrame(frame)}
+function paint(){const s=S,m=[['Air (S1)',s.airR.toFixed(1),'°C'],['Product (S2)',s.Tprod.toFixed(1),'°C'],['Coil (S3)',s.Tcoil.toFixed(1),'°C'],['ΔT air−coil',s.dT.toFixed(1),'°C'],['ΔP fins (S4)',s.dP.toFixed(0),'Pa'],['Ambient (S6)',s.amb,'°C'],['Power (S7)',s.P.toFixed(0),'W'],['Energy',s.kwh.toFixed(2),'kWh'],['Per day',s.t>120?(s.kwh/(s.t/1440)).toFixed(1):'…','kWh'],['Vibration (S8)',s.vib.toFixed(2),'g'],['Frost Index',Math.round(s.fi*100),'%'],['Confidence',s.conf.toFixed(2),''],['Defrosts',s.defCount,''],['Sim time',clock(),'']];
+ $('mt').innerHTML=m.map(x=>'<div class="m"><span>'+x[0]+'</span><b>'+x[1]+'</b><i>'+x[2]+'</i></div>').join('');
+ {const fr=s.frost;let h;if(s.defr)h='<b>Defrost running.</b> The heater melts the frost on the coil and the water drains away.';else if(fr>.5)h='<b>Heavy frost on the coil.</b> Air cannot pass through the fins, so heat exchange is poor and the cabinet is not cooling well.';else if(fr>.2)h='<b>Frost is building.</b> Moisture from door openings freezes on the cold coil.';else h='<b>Coil is clean.</b> Air flows freely through the fins and cooling is efficient.';
+h+='<br>Sensors: ΔT (S1−S3) '+s.dT.toFixed(1)+' °C, ΔP (S4) '+s.dP.toFixed(0)+' Pa, Frost Index '+Math.round(s.fi*100)+'%';if(s.mode==='AI'&&!s.defr&&s.fi>=.5)h+='<br><b>AI-2 reads the frost from S3 and S4 and will defrost in a safe window.</b>';$('st').innerHTML=h}
+ $('gate').className='badge '+s.gate;$('gate').textContent=s.gate==='CONVENTIONAL'?'Thermostat + timer':s.gate+' mode';
+ how(s);$('a1').textContent=s.ai1;$('a2').textContent=s.ai2;$('a3').textContent=s.ai3;
+ const al=Object.values(A);$('alarm').style.display=al.length?'block':'none';$('alarm').textContent=al.join('  |  ');
+ const f=x=>+x.toFixed(1);$('js').textContent=JSON.stringify({ts:clock(),raw:{air_C:f(s.airR),product_C:f(s.Tprod),coil_C:f(s.Tcoil),dP_Pa:Math.round(s.dP),door:s.door>0?1:0,amb_C:s.amb,power_W:Math.round(s.P),vib_g:+s.vib.toFixed(2),relay:{comp:s.comp,heat:s.heat,fan:s.fan}},features:{dT_C:f(s.dT),door_opens_1h:s.doorsH.length},quality:{confidence:s.conf},ai:{frost_index:+s.fi.toFixed(2),health:s.health,mode:s.gate},decision:s.dec},null,1);
+ const c=$('ch'),w=c.width=c.clientWidth*2,h=c.height=260,g=c.getContext('2d'),cs=getComputedStyle(document.documentElement),y=v=>h-(v+27)/19*h;
+ g.clearRect(0,0,w,h);g.strokeStyle=cs.getPropertyValue('--er');g.setLineDash([8,6]);g.beginPath();g.moveTo(0,y(-18));g.lineTo(w,y(-18));g.stroke();g.setLineDash([]);
+ [[0,'#38a8ee'],[1,'#22b866']].forEach(([i,col])=>{g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();s.hist.forEach((p,j)=>{const X=j/360*w,Y=y(p[i]);j?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke()})}
+function seq(s){const ph=s.defr?(s.melted?3:s.defMin<=1?1:2):s.ver>0?(s.fan?5:4):(s.recT&&s.t-s.recT<30?6:0);
+ const P=[['Stop','Compressor and fan OFF, relay feedback confirms'],['Heat','Heater ON (about 300 W). Coil warms to +8 °C and the frost melts'],['Drain','Heater OFF. About 3 min for the melt water to drain out'],['Restart','Compressor ON. Fan stays OFF until the coil is below −10 °C, so no warm wet air or drops are blown in'],['Fan ON and verify','Fan starts. AI-2 checks ΔT near 7 °C, ΔP near 10 Pa and product at −18 °C or colder'],['Recovered','Frost Index back near 0%, normal AI control resumes']];
+ $('seq').innerHTML='<div style="font-size:13px;margin-bottom:6px"><b>Defrost and recovery sequence</b> '+(ph?'':'(waiting for the next defrost)')+'<br>Relays now: compressor <b>'+(s.comp?'ON':'OFF')+'</b>, fan <b>'+(s.fan?'ON':'OFF')+'</b>, heater <b>'+(s.heat?'ON':'OFF')+'</b>. Coil '+s.Tcoil.toFixed(1)+' °C, frost '+Math.round(s.frost*100)+'%</div><div class="steps">'+P.map((p,i)=>'<span class="stp '+(i+1<ph?'done':i+1===ph?'cur':'')+'">'+(i+1<ph?'✓ ':'')+(i+1)+'. '+p[0]+(i+1===ph?': '+p[1]:'')+'</span>').join('')+'</div>'}
+function how(s){seq(s);const dr=s.doorsH.some(x=>s.t-x<10),fr=s.frost,T=b=>b?'<span class="yes">✓</span>':'<span class="no">✗</span>';let st=0;if(dr)st=1;if(fr>.2)st=2;if(fr>.45)st=3;if(s.fi>=.5)st=4;if(s.defr)st=5;if(!s.defr&&s.defCount>0&&fr<.15&&s.sinceDef<90)st=6;
+ const L=['Door opens, warm moist air enters','Moisture freezes on the coil as frost','Airflow blocked, cooling drops','Sensors rise: ΔT and ΔP go up','AI-2 decides to defrost','Heater melts frost, water drains','Clean coil, cooling normal again'];
+ $('steps').innerHTML=L.map((t,i)=>'<span class="stp '+(i<st-1?'done':i===st-1?'cur':'')+'">'+(i<st-1?'✓ ':'')+(i+1)+'. '+t+'</span>').join('');
+ const ai=s.mode==='AI',fi=Math.round(s.fi*100),q=!s.doorsH.some(x=>s.t-x<5)&&s.door===0,p=s.Tprod<=-19,l=s.sinceDef>=240,pred=s.Tprod+(s.Tair-s.Tprod)*.3;
+ $('c1').innerHTML='<h3>AI-1 Cooling demand</h3><div class="k">Inputs now</div><div class="v">Air S1 '+s.airR.toFixed(1)+' °C, product S2 '+s.Tprod.toFixed(1)+' °C, door opens in last hour '+s.doorsH.length+', ambient S6 '+s.amb+' °C</div><div class="k">How it thinks</div><div class="v">A physics model (heat leaks in, compressor removes heat) plus gradient-boosted trees predicts the product temperature 30 minutes ahead for three options: keep, lower or pre-cool the band. It picks the cheapest option that stays at −18 °C or colder.</div><div class="k">Result now</div><div class="v">Product in 30 min about '+pred.toFixed(1)+' °C. '+(ai?s.ai1:'AI is off, the thermostat decides')+'</div><div class="k">Output</div><div class="v"><b>'+(s.defr?'Compressor held OFF (defrost)':s.comp?'Compressor ON':'Compressor OFF')+'</b> and the cut-in and cut-out band</div>';
+ $('c2').innerHTML='<h3>AI-2 Defrost need</h3><div class="k">Inputs now</div><div class="v">ΔT (air − coil) '+s.dT.toFixed(1)+' °C (clean about 7, frosted about 13)<br>ΔP across fins '+s.dP.toFixed(0)+' Pa (clean 10, frosted 25)<br>Hours since defrost '+(s.sinceDef/60).toFixed(1)+'</div><div class="k">How it thinks</div><div class="v">A random forest, many small decision trees that vote, turns these into one Frost Index from 0 to 100%.</div><div class="k">Frost Index '+fi+'% (defrost line at 50%)</div><div class="bar"><i style="width:'+fi+'%"></i><u></u></div><div class="k">Safe window checks</div><div class="v">'+T(fi>=50)+' index 50% or more &nbsp; '+T(p)+' product ≤ −19 °C &nbsp; '+T(q)+' no door for 5 min &nbsp; '+T(l)+' 4 h since last defrost</div><div class="k">Output</div><div class="v"><b>'+(!ai?'AI is off, timer defrost every 6 h':s.defr?'DEFROST RUNNING: heater ON, compressor and fan OFF':fi>=50&&p&&q&&l?'DEFROST_REQUEST':fi>=50?'WAIT for a safe window':'NO DEFROST needed')+'</b></div>';
+ $('c3').innerHTML='<h3>AI-3 Fault and health</h3><div class="k">Inputs now</div><div class="v">Power S7 '+s.P.toFixed(0)+' W, vibration S8 '+s.vib.toFixed(2)+' g, compressor duty '+Math.round((s.duty||.5)*100)+'%, fan ΔP '+s.dP.toFixed(0)+' Pa</div><div class="k">How it thinks</div><div class="v">Isolation Forest asks “is this behaviour normal?”. EWMA and CUSUM notice slow drift, such as rising vibration or duty. A classifier then names the fault.</div><div class="k">Health score '+s.health+'/100</div><div class="bar"><i style="width:'+s.health+'%;background:'+(s.health>80?'var(--ok)':s.health>60?'var(--wa)':'var(--er)')+'"></i></div><div class="k">Output</div><div class="v"><b>'+(ai||s.mode==='AI'?s.ai3:'AI is off')+'</b>. A critical fault blocks risky actions such as a defrost and sends an alert.</div>'}
+$('bFrost').onclick=()=>{reset();S.frost=.42;S.fi=.42;S.sinceDef=300;$('spd').value=30;let n=0;const id=setInterval(()=>{openDoor();if(++n>=4)clearInterval(id)},2500);$('cap').style.display='block';$('cap').textContent='Quick frost cycle: follow the numbered steps below the 3D view';setTimeout(()=>$('cap').style.display='none',12000)};
+// controls
+function setMode(m){S.mode=m;$('bAI').classList.toggle('on',m==='AI');$('bCV').classList.toggle('on',m!=='AI');log('Mode: '+(m==='AI'?'AI control inside safe limits':'Conventional thermostat + timer'))}
+const openDoor=()=>{S.door=5;S.doorsH.push(S.t);log('Door opened (reed switch S5)')},load=()=>{S.Tprod+=3.5;S.Tair+=2.5;log('Warm stock loaded','wa')};
+function tog(k,b,on,off){S[k]=S[k]?0:1;$(b).classList.toggle('on',!!S[k]);log(S[k]?on:off,S[k]?'wa':'')}
+const reset=()=>{S=init();A={};LG=[];['bFan','bWear','bSens'].forEach(i=>$(i).classList.remove('on'));setMode('AI')};
+$('bAI').onclick=()=>setMode('AI');$('bCV').onclick=()=>setMode('CV');$('bDoor').onclick=openDoor;$('bLoad').onclick=load;
+$('bFan').onclick=()=>{tog('fanFail','bFan','Fault injected: evaporator fan failure','Fan repaired');if(!S.fanFail)delete A.fan};
+$('bWear').onclick=()=>{tog('wearOn','bWear','Fault injected: compressor wear starts','Wear stopped');if(!S.wearOn){S.wear=0;delete A.wear}};
+$('bSens').onclick=()=>{tog('sensFail','bSens','Fault injected: air sensor stuck','Sensor repaired')};
+$('bReset').onclick=reset;$('amb').oninput=e=>{S.amb=+e.target.value;$('ambv').textContent=e.target.value};
+let tm=[];function demo(){tm.forEach(clearTimeout);tm=[];reset();
+ const q=[[0,()=>$('spd').value=10,'The AI reads 9 sensors through the ESP32 and Raspberry Pi'],[4500,()=>openDoor(),'A door opening lets heat and moisture in, so frost begins to grow'],[7500,()=>{openDoor();load();$('spd').value=120},'Fast forward: frost builds on the coil and the AI estimates a Frost Index'],
+ [15500,()=>$('spd').value=10,'AI-2 starts a defrost only when frost is high and the product is safe'],[21000,()=>{$('spd').value=30;$('bFan').click()},'Fan failure injected: pressure difference drops to 0 Pa'],[27500,()=>{$('bFan').click();$('bWear').click();$('spd').value=120},'Compressor wear: vibration and duty cycle drift upward'],[37000,()=>{$('bWear').click();$('spd').value=10},'AI-3 warned early. The thermostat and hard alarm stay in circuit as backup']];
+ q.forEach(([d,f,c])=>tm.push(setTimeout(()=>{f();$('cap').style.display='block';$('cap').textContent=c},d)));tm.push(setTimeout(()=>$('cap').style.display='none',44000))}
+$('bDemo').onclick=demo;log('Digital twin started. Press Play demo story.');requestAnimationFrame(frame);
+</script></body></html>
